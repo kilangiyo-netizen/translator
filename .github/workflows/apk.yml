@@ -14,9 +14,12 @@ jobs:
           gradle-version: '8.7'
       - run: unzip -o ScreenTranslator.zip -d app_src
       - run: |
+          img=$(find . -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) | head -n 1)
+          if [ -z "$img" ]; then echo "NO IMAGE FOUND"; exit 1; fi
+          echo "Using $img"
           cd app_src/app/src/main
           mkdir -p res/drawable
-          cp "$GITHUB_WORKSPACE/icon.png" res/drawable/icon.png
+          convert "$GITHUB_WORKSPACE/$img" -resize 512x512^ -gravity center -extent 512x512 res/drawable/icon.png
           sed -i 's|<application |<application android:icon="@drawable/icon" |' AndroidManifest.xml
       - run: gradle -p app_src assembleDebug
       - uses: actions/upload-artifact@v4
