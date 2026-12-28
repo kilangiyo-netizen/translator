@@ -13,6 +13,11 @@ jobs:
         with:
           gradle-version: '8.7'
       - run: unzip -o ScreenTranslator.zip -d app_src
+      - run: |
+          cd app_src/app/src/main
+          mkdir -p res/drawable
+          cp "$GITHUB_WORKSPACE/icon.png" res/drawable/icon.png
+          sed -i 's|<application |<application android:icon="@drawable/icon" |' AndroidManifest.xml
       - run: gradle -p app_src assembleDebug
       - uses: actions/upload-artifact@v4
         with:
